@@ -666,7 +666,7 @@ class CustomWorkflow:
             self.set_approver("Supervisor")
 
         elif self.new_state.lower() == ("Approved".lower()):
-            if self.doc.approver != frappe.session.user:
+            if self.doc.approver != frappe.session.user and frappe.session.user not in ('sonam.palden@bdb.bt'):
                 frappe.throw("Only {} can Approve this Application".format(self.doc.approver_name))
 
         elif self.new_state.lower() == ("Rejected".lower()):
