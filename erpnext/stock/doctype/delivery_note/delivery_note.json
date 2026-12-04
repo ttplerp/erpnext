@@ -27,6 +27,7 @@
   "location_required",
   "issue_credit_note",
   "return_against",
+  "bulk_sales_return",
   "accounting_dimensions_section",
   "cost_center",
   "dimension_col_break",
@@ -1286,13 +1287,20 @@
    "fieldtype": "Data",
    "label": "Rate Quoted",
    "read_only": 1
+  },
+  {
+   "fieldname": "bulk_sales_return",
+   "fieldtype": "Link",
+   "label": "Bulk Sales Return",
+   "options": "Bulk Sales Return",
+   "read_only": 1
   }
  ],
  "icon": "fa fa-truck",
  "idx": 146,
  "is_submittable": 1,
  "links": [],
- "modified": "2023-01-03 15:32:25.075081",
+ "modified": "2026-01-09 15:14:17.036018",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Delivery Note",
