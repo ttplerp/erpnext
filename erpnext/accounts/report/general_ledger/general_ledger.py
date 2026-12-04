@@ -220,7 +220,13 @@ def get_conditions(filters):
 		conditions.append("cost_center in %(cost_center)s")
 
 	if filters.get("voucher_no"):
-		conditions.append("voucher_no=%(voucher_no)s")
+		voucher_nos = filters.get("voucher_no")
+
+		if isinstance(voucher_nos, str):
+			voucher_nos = [voucher_nos]
+
+		conditions.append("voucher_no IN %(voucher_nos)s")
+		filters["voucher_nos"] = tuple(voucher_nos)
 
 	if filters.get("group_by") == "Group by Party" and not filters.get("party_type"):
 		conditions.append("party_type in ('Customer', 'Supplier')")

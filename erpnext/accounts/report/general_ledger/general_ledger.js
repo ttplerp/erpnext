@@ -47,7 +47,13 @@ frappe.query_reports["General Ledger"] = {
 		{
 			"fieldname":"voucher_no",
 			"label": __("Voucher No"),
-			"fieldtype": "Data",
+			fieldtype: "MultiSelectList",
+			options: "voucher_no",
+			get_data: function(txt) {
+				return frappe.db.get_link_options("GL Entry", txt, {
+					company: frappe.query_report.get_filter_value("company")
+				});
+			},
 			on_change: function() {
 				frappe.query_report.set_filter_value('group_by', "Group by Voucher (Consolidated)");
 			}
