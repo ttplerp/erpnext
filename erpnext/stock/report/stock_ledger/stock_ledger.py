@@ -301,10 +301,22 @@ def get_stock_ledger_entries(filters, items):
 	if items:
 		query = query.where(sle.item_code.isin(items))
 
-	for field in ["voucher_no", "batch_no", "project", "company"]:
+	for field in ["batch_no", "project", "company"]:
 		if filters.get(field):
 			query = query.where(sle[field] == filters.get(field))
 
+	if filters.get("voucher_no"):
+		voucher_nos = filters.get("voucher_no")
+
+		if isinstance(voucher_nos, str):
+			voucher_nos = [
+				x.strip()
+				for x in voucher_nos.split(",")
+				if x.strip()
+			]
+
+		query = query.where(sle.voucher_no.isin(voucher_nos))
+		
 	if warehouse := filters.get("warehouse"):
 		lft, rgt = frappe.db.get_value("Warehouse", warehouse, ["lft", "rgt"])
 
@@ -392,7 +404,18 @@ def get_sle_conditions(filters):
 		if warehouse_condition:
 			conditions.append(warehouse_condition)
 	if filters.get("voucher_no"):
-		conditions.append("voucher_no=%(voucher_no)s")
+		voucher_nos = filters.get("voucher_no")
+
+		if isinstance(voucher_nos, str):
+			voucher_nos = [
+				x.strip()
+				for x in voucher_nos.split(",")
+				if x.strip()
+			]
+
+		filters["voucher_nos"] = tuple(voucher_nos)
+
+		conditions.append("voucher_no IN %(voucher_nos)s")
 	if filters.get("batch_no"):
 		conditions.append("batch_no=%(batch_no)s")
 	if filters.get("project"):
