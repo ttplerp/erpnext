@@ -165,6 +165,8 @@ class Maturity(Document):
 			"cost_center": self.cost_center,
 			"reference_type": "Treasury",
 			"reference_name": self.treasury_id,
+			"party_type": party_type,
+			"party": party
 		})
 		je.append("accounts", {
 			"account": debit_account[0][0],
