@@ -30,7 +30,7 @@ frappe.query_reports["Upload Report"] = {
 				method: "erpnext.cbs_integration.report.upload_report.upload_report.check_against_linked_docs",
 				args: {"transaction_list": checked_rows},
 				freeze: true,
-				freeze_message: "Please Wait....Checking Linked Transactions.....",
+				freeze_message: '<span style="color:white; background-color: red; padding: 10px 50px; border-radius: 5px;">Please Wait....Checking Linked Transactions.....</span>',
 				callback: function(r){
 					if(r.message){
 						r.message.forEach(item => {
