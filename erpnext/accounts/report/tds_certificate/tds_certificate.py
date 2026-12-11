@@ -88,14 +88,19 @@ def get_data(filters):
 	je_entries = []
 	if filters.party_type == "Supplier" and filters.supplier:
 		# if frappe.db.get_single_value("Accounts Settings", "book_purchase_tax_charges") == "Purchase Invoice":
-		query = """SELECT a.posting_date, t.total as tds_taxable_amount, round(t.rate) as tds_rate, t.tax_amount as tds_amount,
-						b.cheque_no, b.cheque_date, 
-						b.receipt_number, b.receipt_date 
+		# Only TDS deduction rows (excludes GST and other charges that share the same rates).
+		# Gross amount is the invoice net total, not t.total (a running total after each tax row).
+		query = """SELECT a.posting_date, a.net_total as tds_taxable_amount, round(t.rate) as tds_rate, t.tax_amount as tds_amount,
+						b.cheque_no, b.cheque_date,
+						b.receipt_number, b.receipt_date
 						FROM `tabPurchase Invoice` AS a
-						inner join `tabPurchase Taxes and Charges` t 
-						on a.name = t.parent and t.rate in (2,3,5,10)
+						inner join `tabPurchase Taxes and Charges` t
+						on a.name = t.parent and t.parenttype = 'Purchase Invoice'
+						and t.rate in (2,3,5,10)
+						and t.account_head like '%%TDS%%'
 						inner join `tabTDS Receipt Entry` AS b
 						on a.name = b.invoice_no
+						AND a.docstatus = 1
 						AND a.posting_date BETWEEN '{0}' AND '{1}'
 						AND a.supplier = '{2}'
 						AND a.currency = '{3}' """.format(filters.from_date, filters.to_date, filters.supplier, filters.currency)
