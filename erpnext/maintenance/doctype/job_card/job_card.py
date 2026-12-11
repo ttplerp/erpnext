@@ -36,21 +36,26 @@ class JobCard(AccountsController):
 			self.services_amount = cc_amount['Service']
 		if 'Item' in cc_amount:
 			self.goods_amount = cc_amount['Item']
-		self.gst_amount	= (gst_amount * flt(self.gst_percent)/100)
-		self.total_amount = flt(self.services_amount) + flt(self.goods_amount)
+		# Round every amount to currency precision so that the GL / Journal Entry
+		# lines built from them balance exactly (unrounded TDS/GST caused
+		self.services_amount = flt(self.services_amount, self.precision("services_amount"))
+		self.goods_amount = flt(self.goods_amount, self.precision("goods_amount"))
+		self.gst_amount = flt(gst_amount * flt(self.gst_percent) / 100, self.precision("gst_amount"))
+		self.total_amount = flt(self.services_amount + self.goods_amount, self.precision("total_amount"))
 
 		if self.apply_tds:
 			tds_dtls = self.get_tax_details()
 			tds_rate = tds_dtls['tax_withholding_rate']
 			tds_account = tds_dtls['tax_withholding_account']
-			self.tds_amount = flt(tds_rate)/100 * flt(self.total_amount)
-		
-		if self.apply_tds:
-			self.net_amount = self.total_amount - self.tds_amount + self.gst_amount
-			self.outstanding_amount = self.total_amount - self.tds_amount + self.gst_amount
+			self.tds_amount = flt(flt(tds_rate)/100 * flt(self.total_amount), self.precision("tds_amount"))
 		else:
-			self.net_amount = self.total_amount + self.gst_amount
-			self.outstanding_amount = self.total_amount + self.gst_amount
+			self.tds_amount = 0
+
+		if self.apply_tds:
+			self.net_amount = flt(self.total_amount - self.tds_amount + self.gst_amount, self.precision("net_amount"))
+		else:
+			self.net_amount = flt(self.total_amount + self.gst_amount, self.precision("net_amount"))
+		self.outstanding_amount = self.net_amount
 
 	def on_submit(self):
 		self.check_items()
