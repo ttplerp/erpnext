@@ -434,6 +434,7 @@ scheduler_events = {
 		"erpnext.accounts.doctype.process_statement_of_accounts.process_statement_of_accounts.send_auto_email",
 		"erpnext.training_and_skilling.doctype.barred_desuup.barred_desuup.remove_from_barred",
         "erpnext.integrations.bps.download_bs",
+        "hrms.hr.doctype.desuup.desuup.auto_create_users",
 	],
 	"daily_long": [
 		"erpnext.setup.doctype.email_digest.email_digest.send",
