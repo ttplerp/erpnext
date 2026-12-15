@@ -32,7 +32,8 @@ def get_data(filters):
     else:
         cols = "full_name, cid, desuup, phone_number, days_attended, start_date, end_date"
 
-        where = "docstatus = 1 "
+        # daily Office entries are reported in Office Attendance Summary
+        where = "docstatus = 1 and ifnull(type_of_deployment, '') != 'Office' "
         if filters.deployment:
             where += " and desuup_deployment = %(deployment)s "
         else:

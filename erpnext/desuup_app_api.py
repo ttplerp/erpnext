@@ -5,13 +5,18 @@ from frappe.model.document import Document
 from frappe import msgprint
 from frappe.utils import today, now, flt, cint, nowdate, getdate, formatdate, add_to_date
 from erpnext.stock.utils import get_latest_stock_qty
+# Added by Gagen
+from erpnext.selling.doctype.online_order.online_order import get_item_variant_details
 from frappe.utils.file_manager import save_file
 from erpnext.custom_utils import _read_uploaded_file, _replace_attachment, _is_image, _is_pdf
+from erpnext.training_and_skilling import office_attendance
 import json
 import re
 
 MAX_CV_SIZE = 5 * 1024 * 1024      # 5 MB
 MAX_PHOTO_SIZE = 2 * 1024 * 1024   # 2 MB
+# Added by Gagen
+MAX_JOURNAL_SIZE = 5 * 1024 * 1024
 
 def get_desuup():
     name = frappe.db.get_value("Desuup", {"cid_number": frappe.auth.get_logged_user()}, "name")
@@ -191,7 +196,12 @@ def submit_attendance(deployment, date, attendance_detail):
             att.docstatus = 1
             att.save(ignore_permissions=True)
         else:
-            att = frappe.get_doc("Desuup Attendance", n)
+            # name comes from the app: only this deployment's record for this Desuup may be changed here
+            att = frappe.get_doc("Desuup Attendance", name)
+            if (att.reference_doctype, att.reference_name, att.desuup, att.docstatus) != ("Desuup Deployment", deployment, d, 1):
+                frappe.throw(_("{0} is not {1}'s attendance for this deployment").format(name, d))
+            if s not in ("Present", "Absent", "On Leave", "Half Day"):
+                frappe.throw(_("Invalid attendance status {0}").format(s))
             att.db_set("status", s)
 
 @frappe.whitelist()
@@ -343,13 +353,24 @@ def get_items_for_sale():
         if not available_qty or cint(available_qty) < 1:
             available_qty = 0
         image = frappe.db.get_value("Item", a.item_code, "image")
+        # Added by Gagen
+        variant = get_item_variant_details(a.item_code)
+        template_name = None
+        if variant.get("variant_of"):
+            template = frappe.db.get_value("Item", variant.get("variant_of"), ["item_name", "image"], as_dict=1) or frappe._dict()
+            template_name = template.item_name
+            image = image or template.image
 
         item = {
                 "item_code": a.item_code,
                 "item_name": a.item_name,
                 "qty": available_qty,
                 "selling_price": a.selling_price,
-                "image": image
+                "image": image,
+                # Added by Gagen
+                "variant_of": variant.get("variant_of"),
+                "template_name": template_name,
+                "size": variant.get("size")
                 }
         items_for_sale.append(item)
     response['items'] = items_for_sale
@@ -357,7 +378,7 @@ def get_items_for_sale():
     return response
 
 @frappe.whitelist()
-def place_order(orders, location, journal_no):
+def place_order(orders, location, journal_no=None):  # Added by Gagen
     if not orders:
         frappe.throw("Invalid orders")
     if not location or not frappe.db.exists("Pickup Location", location):
@@ -365,6 +386,16 @@ def place_order(orders, location, journal_no):
     #file = frappe.request.files.get("file")
     #if not file:
     #    frappe.throw("Journal Screenshot is mandatory")
+    # Added by Gagen
+    journal_no = str(journal_no or "").strip()
+    screenshot = None
+    if frappe.request and frappe.request.files.get("file"):
+        filename, content = _read_uploaded_file(MAX_JOURNAL_SIZE)
+        if not _is_image(content):
+            frappe.throw(_("Journal screenshot must be a PNG, JPG, GIF or WEBP image"), title=_("Invalid File Type"))
+        screenshot = (filename, content)
+    if not journal_no and not screenshot:
+        frappe.throw(_("Enter the journal number or attach the payment screenshot"))
 
     desup = frappe.get_doc("Desuup", get_desuup())
     order = frappe.new_doc("Online Order")
@@ -392,6 +423,11 @@ def place_order(orders, location, journal_no):
             "qty": qty
             })
     order.save(ignore_permissions=True)
+    # Added by Gagen
+    if screenshot:
+        file_doc = save_file(fname=screenshot[0], content=screenshot[1], dt=order.doctype, dn=order.name,
+                             df="journal", is_private=1)
+        order.db_set("journal", file_doc.file_url)
     return order
 
 @frappe.whitelist()
@@ -509,8 +545,11 @@ def upload_file(file, doctype, docname, is_private=1):
 
 @frappe.whitelist()
 def get_orders():
-    doc_list = frappe.db.sql("select * from `tabOnline Order` where docstatus = 1 and desuup = %(desuup)s order by posting_date", {"desuup": get_desuup()}, as_dict=1)
+    doc_list = frappe.db.sql("select * from `tabOnline Order` where docstatus in (1, 2) and desuup = %(desuup)s order by posting_date", {"desuup": get_desuup()}, as_dict=1)  # Added by Gagen
     for a in doc_list:
+        # Added by Gagen
+        if a.docstatus == 2:
+            a.status = "Cancelled"
         a.items = frappe.db.sql("select * from `tabOnline Order Item` where parent = %(parent)s", {"parent": a.name}, as_dict=1)
     return doc_list
 
@@ -641,4 +680,39 @@ def set_deployment_conditions(desup, filter):
     filter["reg_deadline"] = getdate(now())
 
     return " and {}".format(" and ".join(additional_conditions)) if additional_conditions else ""
+
+# Office attendance: daily attendance for an office's own members (not event deployments).
+# The coordinator is the logged-in Desuup (by DS number) holding an active Office Coordinator
+# Assignment; the office always comes from that assignment, never from the request. The app shows
+# the office screens only when get_coordinator_office returns an office. The coordinator keeps the
+# member list (find, add, remove) and marks the members daily; their own day is marked on submit.
+
+@frappe.whitelist()
+def get_coordinator_office():
+    return office_attendance.get_coordinator_office(get_desuup())
+
+@frappe.whitelist()
+def get_office_desuups(date=None):
+    return office_attendance.get_office_desuups(get_desuup(), date or today())
+
+@frappe.whitelist(methods=["POST"])
+def submit_office_attendance(date, attendance_detail):
+    return office_attendance.submit_office_attendance(get_desuup(), date, attendance_detail)
+
+@frappe.whitelist()
+def find_office_desuup(query):
+    return office_attendance.find_desuup(get_desuup(), query)
+
+@frappe.whitelist(methods=["POST"])
+def add_office_member(desuup):
+    return office_attendance.add_office_member(get_desuup(), desuup)
+
+@frappe.whitelist(methods=["POST"])
+def remove_office_member(desuup):
+    return office_attendance.remove_office_member(get_desuup(), desuup)
+
+@frappe.whitelist(methods=["GET"])
+def get_office_member_photo(desuup, v=None):
+    # the link comes from get_office_desuups or find_office_desuup; v is only the app's cache key
+    office_attendance.send_member_photo(get_desuup(), desuup)
 

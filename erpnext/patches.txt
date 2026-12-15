@@ -269,6 +269,7 @@ erpnext.patches.v13_0.show_india_localisation_deprecation_warning
 erpnext.patches.v13_0.show_hr_payroll_deprecation_warning
 erpnext.patches.v13_0.reset_corrupt_defaults
 erpnext.patches.v13_0.create_accounting_dimensions_for_asset_repair
+erpnext.patches.v14_0.create_dzongkhag_coordinator_role
 
 [post_model_sync]
 execute:frappe.delete_doc_if_exists('Workspace', 'ERPNext Integrations Settings')
@@ -313,3 +314,8 @@ erpnext.patches.v14_0.remove_hr_and_payroll_modules # 20-07-2022
 erpnext.patches.v14_0.fix_crm_no_of_employees
 erpnext.patches.v14_0.create_accounting_dimensions_in_subcontracting_doctypes
 erpnext.patches.v14_0.migrate_remarks_from_gl_to_payment_ledger
+# Added by Gagen
+erpnext.patches.v14_0.set_online_order_payment_status
+erpnext.patches.v14_0.add_office_attendance_to_desuup_management #2026-11-25 office branch master
+erpnext.patches.v14_0.move_deployment_settings_out_of_desuup_settings
+erpnext.patches.v14_0.add_deployment_settings_to_desuup_management #2026-11-25 deployment attendance report

@@ -1,0 +1,89 @@
+{
+ "actions": [],
+ "creation": "2026-11-25 12:00:00.000000",
+ "description": "Settings for event deployments (Desuup Management → Deployment Management). Training and payment settings stay in Desuup Settings.",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "deployment_tab",
+  "shortlisting_section",
+  "shortlist_percent",
+  "column_break_1",
+  "automark_not_selected",
+  "workflow_tab",
+  "workflow_html"
+ ],
+ "fields": [
+  {
+   "fieldname": "deployment_tab",
+   "fieldtype": "Tab Break",
+   "label": "Deployment"
+  },
+  {
+   "description": "Used by \"Shortlist Applicants\" on a Desuup Deployment.",
+   "fieldname": "shortlisting_section",
+   "fieldtype": "Section Break",
+   "label": "Shortlisting"
+  },
+  {
+   "description": "Standbys picked in addition to the Desuups required, as a percentage of that number, rounded up (by gender when the announcement is by gender). For example, 20% of 10 Desuups gives 2 standbys.",
+   "fieldname": "shortlist_percent",
+   "fieldtype": "Percent",
+   "label": "Shortlist Percent (Standbys)"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "description": "When a Desuup Deployment is submitted, every other applicant of its announcement (neither selected nor on standby) is marked Not Selected.",
+   "fieldname": "automark_not_selected",
+   "fieldtype": "Check",
+   "label": "Auto Mark 'Not Selected'"
+  },
+  {
+   "fieldname": "workflow_tab",
+   "fieldtype": "Tab Break",
+   "label": "Workflow"
+  },
+  {
+   "fieldname": "workflow_html",
+   "fieldtype": "HTML",
+   "label": "Workflow"
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-11-25 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Training And Skilling",
+ "name": "Deployment Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Deployment Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Deployment Chief"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

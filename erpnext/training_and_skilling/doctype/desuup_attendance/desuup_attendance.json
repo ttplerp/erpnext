@@ -17,10 +17,12 @@
   "column_break0",
   "attendance_date",
   "company",
+  "branch",
   "additional_info_section",
   "reference_doctype",
   "column_break_14",
   "reference_name",
+  "marked_by",
   "amended_from"
  ],
  "fields": [
@@ -116,22 +118,14 @@
    "no_copy": 1,
    "options": "Desuup Attendance",
    "print_hide": 1,
-   "read_only": 1
-  },
-  {
-   "fieldname": "amended_from",
-   "fieldtype": "Link",
-   "label": "Amended From",
-   "no_copy": 1,
-   "options": "Desuup Attendance",
-   "print_hide": 1,
-   "read_only": 1
+   "read_only": 1,
+   "search_index": 1
   },
   {
    "fieldname": "attendance_for",
    "fieldtype": "Select",
    "label": "Attendance For",
-   "options": "\nTrainee\nOJT\nProduction\nDeployment",
+   "options": "\nTrainee\nOJT\nProduction\nDeployment\nOffice",
    "reqd": 1
   },
   {
@@ -154,12 +148,30 @@
    "fieldname": "additional_info_section",
    "fieldtype": "Section Break",
    "label": "Additional Info"
+  },
+  {
+   "depends_on": "eval:doc.attendance_for==\"Office\"",
+   "fieldname": "branch",
+   "fieldtype": "Link",
+   "label": "Branch",
+   "mandatory_depends_on": "eval:doc.attendance_for==\"Office\"",
+   "options": "Branch",
+   "search_index": 1
+  },
+  {
+   "depends_on": "eval:doc.attendance_for==\"Office\"",
+   "fieldname": "marked_by",
+   "fieldtype": "Link",
+   "label": "Marked By (Coordinator)",
+   "no_copy": 1,
+   "options": "Desuup",
+   "read_only": 1
   }
  ],
  "icon": "fa fa-ok",
  "is_submittable": 1,
  "links": [],
- "modified": "2026-02-10 13:13:08.982686",
+ "modified": "2026-11-25 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Training And Skilling",
  "name": "Desuup Attendance",

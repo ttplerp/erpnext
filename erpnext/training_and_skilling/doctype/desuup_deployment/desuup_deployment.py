@@ -57,7 +57,7 @@ class DesuupDeployment(Document):
             app = frappe.get_doc("Deployment Application", a.deployment_application)
             app.db_set("status", "Standby")
 
-        automark = frappe.db.get_single_value("Desuup Settings", "automark_not_selected")
+        automark = frappe.db.get_single_value("Deployment Settings", "automark_not_selected")
         if not automark:
             return
 
@@ -160,7 +160,7 @@ class DesuupDeployment(Document):
             row = self.append('items', {})
             row.update(d)
 
-        standby_percent = frappe.db.get_single_value("Desuup Settings", "shortlist_percent")
+        standby_percent = frappe.db.get_single_value("Deployment Settings", "shortlist_percent")
         standbys = dict()
         columns = "name, desuup_name, mobile_number, email_id, desuup, cid, gender, batch"
         if deploy.by_gender == 0:

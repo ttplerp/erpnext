@@ -1,0 +1,140 @@
+{
+ "actions": [],
+ "autoname": "OCA-.YYYY.-.#####",
+ "creation": "2026-11-24 12:00:00.000000",
+ "description": "Gives a Desuup (by DS number) the right to take daily office attendance in the mobile app for Desuups stationed at one office. Not for event deployments. No role or new user account is needed.",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "desuup",
+  "desuup_name",
+  "cid_number",
+  "column_break_1",
+  "branch",
+  "dzongkhag",
+  "from_date",
+  "to_date",
+  "active",
+  "section_break_1",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "fieldname": "desuup",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Coordinator (Desuup)",
+   "options": "Desuup",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fetch_from": "desuup.desuup_name",
+   "fieldname": "desuup_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Coordinator Name",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "desuup.cid_number",
+   "fieldname": "cid_number",
+   "fieldtype": "Data",
+   "label": "CID Number",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "branch",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Office (Branch)",
+   "options": "Branch",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "description": "The office's dzongkhag, set on its Branch.",
+   "fetch_from": "branch.dzongkhag",
+   "fieldname": "dzongkhag",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Dzongkhag",
+   "options": "Dzongkhags",
+   "read_only": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From Date",
+   "reqd": 1
+  },
+  {
+   "description": "Leave empty for no end date. Access stops the day after this date.",
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To Date"
+  },
+  {
+   "default": "1",
+   "description": "Untick to remove the coordinator's access straight away.",
+   "fieldname": "active",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Active"
+  },
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-11-25 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Training And Skilling",
+ "name": "Office Coordinator Assignment",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Dzongkhag Coordinator"
+  }
+ ],
+ "search_fields": "desuup_name,branch",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "desuup_name",
+ "track_changes": 1
+}

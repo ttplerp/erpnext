@@ -100,6 +100,7 @@
    "in_list_view": 1,
    "label": "Status",
    "options": "Ordered\nPayment verified\nReady for pickup\nDelivered",
+   "read_only": 1,
    "reqd": 1
   },
   {
@@ -176,7 +177,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-09-18 12:00:21.073026",
+ "modified": "2026-11-24 16:30:00.000000",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Online Order",

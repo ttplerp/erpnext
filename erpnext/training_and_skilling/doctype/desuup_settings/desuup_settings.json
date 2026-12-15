@@ -23,11 +23,7 @@
   "deduction_account",
   "section_break_23",
   "arrear_account",
-  "refundable_mess_account",
-  "section_break_19",
-  "automark_not_selected",
-  "column_break_21",
-  "shortlist_percent"
+  "refundable_mess_account"
  ],
  "fields": [
   {
@@ -125,33 +121,12 @@
    "fieldtype": "Link",
    "label": "Travel Account",
    "options": "Account"
-  },
-  {
-   "fieldname": "section_break_19",
-   "fieldtype": "Section Break",
-   "label": "Deployment Settings"
-  },
-  {
-   "default": "0",
-   "fieldname": "shortlist_percent",
-   "fieldtype": "Percent",
-   "label": "Shortlist Percent"
-  },
-  {
-   "default": "0",
-   "fieldname": "automark_not_selected",
-   "fieldtype": "Check",
-   "label": "Auto Mark 'Not Selected' "
-  },
-  {
-   "fieldname": "column_break_21",
-   "fieldtype": "Column Break"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-12-01 11:04:34.707837",
+ "modified": "2026-11-25 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Training And Skilling",
  "name": "Desuup Settings",

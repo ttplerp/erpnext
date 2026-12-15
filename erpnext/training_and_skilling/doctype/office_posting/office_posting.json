@@ -1,0 +1,150 @@
+{
+ "actions": [],
+ "allow_import": 0,
+ "autoname": "OFP-.YYYY.-.#####",
+ "creation": "2026-11-24 12:00:00.000000",
+ "description": "A Desuup's membership of an office, for daily office attendance (not event deployments). Members are added and removed by the office's coordinator in the mobile app; read-only here.",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "desuup",
+  "desuup_name",
+  "cid_number",
+  "column_break_1",
+  "branch",
+  "from_date",
+  "to_date",
+  "status",
+  "added_by",
+  "removed_by",
+  "office_order_section",
+  "office_order",
+  "column_break_2",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "fieldname": "desuup",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Desuup",
+   "options": "Desuup",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fetch_from": "desuup.desuup_name",
+   "fieldname": "desuup_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Desuup Name",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "desuup.cid_number",
+   "fieldname": "cid_number",
+   "fieldtype": "Data",
+   "label": "CID Number",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "branch",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Office (Branch)",
+   "options": "Branch",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "Member From",
+   "reqd": 1
+  },
+  {
+   "description": "Set when the coordinator removes the member in the app.",
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "Member Until"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "no_copy": 1,
+   "options": "\nUpcoming\nActive\nEnded",
+   "read_only": 1
+  },
+  {
+   "fieldname": "office_order_section",
+   "fieldtype": "Section Break",
+   "label": "Office Order"
+  },
+  {
+   "fieldname": "office_order",
+   "fieldtype": "Attach",
+   "label": "Office Order"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  },
+  {
+   "fieldname": "added_by",
+   "fieldtype": "Link",
+   "label": "Added By (Coordinator)",
+   "no_copy": 1,
+   "options": "Desuup",
+   "read_only": 1
+  },
+  {
+   "fieldname": "removed_by",
+   "fieldtype": "Link",
+   "label": "Removed By (Coordinator)",
+   "no_copy": 1,
+   "options": "Desuup",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-11-24 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Training And Skilling",
+ "name": "Office Posting",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1
+  }
+ ],
+ "search_fields": "desuup_name,branch",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "desuup_name",
+ "track_changes": 1
+}

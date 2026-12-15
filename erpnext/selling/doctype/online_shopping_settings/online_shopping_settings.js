@@ -6,7 +6,9 @@ frappe.ui.form.on('Online Shopping Settings', {
 		frm.set_query("item_code", "items", function (doc, cdt, cdn) {
 		  return {
 		    "filters": {
-		      "is_selling_item": 1 
+		      "is_selling_item": 1,
+		      // Added by Gagen
+		      "has_variants": 0
 		    },
 		  };
 		});

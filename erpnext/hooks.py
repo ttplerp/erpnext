@@ -32,6 +32,9 @@ doctype_js = {
 	"Contact": "public/js/contact.js",
 }
 
+# Role Permissions Manager: type-to-search, plus report and page access
+page_js = {"permission-manager": "public/js/permission_manager.js"}
+
 # fixtures = ['Custom Field', 'Property Setter']
 
 override_doctype_class = {"Address": "erpnext.accounts.custom.address.ERPNextAddress"}
@@ -295,6 +298,9 @@ doc_events = {
 		"on_submit": "erpnext.stock.doctype.material_request.material_request.update_completed_and_requested_qty",
 		"on_cancel": "erpnext.stock.doctype.material_request.material_request.update_completed_and_requested_qty",
 	},
+	"Branch": {
+		"on_update": "erpnext.training_and_skilling.office_attendance.update_office_dzongkhag",
+	},
 	"User": {
 		"after_insert": "frappe.contacts.doctype.contact.contact.update_contact",
 		"validate": "erpnext.setup.doctype.employee.employee.validate_employee_role",
@@ -433,6 +439,7 @@ scheduler_events = {
 		"erpnext.buying.doctype.supplier_quotation.supplier_quotation.set_expired_status",
 		"erpnext.accounts.doctype.process_statement_of_accounts.process_statement_of_accounts.send_auto_email",
 		"erpnext.training_and_skilling.doctype.barred_desuup.barred_desuup.remove_from_barred",
+		"erpnext.training_and_skilling.office_attendance.expire_office_records",
         "erpnext.integrations.bps.download_bs",
         "hrms.hr.doctype.desuup.desuup.auto_create_users",
 	],
@@ -569,6 +576,8 @@ has_permission = {
 	"Salary Slip": "hrms.payroll.doctype.salary_slip.salary_slip.has_record_permission",
 	"Employee Promotion": "hrms.hr.doctype.employee_promotion.employee_promotion.has_record_permission",
 	"Training Management": "erpnext.training_and_skilling.doctype.training_management.training_management.has_record_permission",
+	# Dzongkhag Coordinators see only their own dzongkhags' offices
+	"Office Coordinator Assignment": "erpnext.training_and_skilling.office_attendance.has_assignment_permission",
 }
 
 permission_query_conditions = {
@@ -592,6 +601,7 @@ permission_query_conditions = {
 	"POS Profile": "erpnext.accounts.doctype.pos_profile.pos_profile.get_permission_query_conditions",
 	"POS Opening Entry": "erpnext.accounts.doctype.pos_opening_entry.pos_opening_entry.get_permission_query_conditions",
 	"POS Closing Entry": "erpnext.accounts.doctype.pos_closing_entry.pos_closing_entry.get_permission_query_conditions",
+	"Office Coordinator Assignment": "erpnext.training_and_skilling.office_attendance.get_assignment_query_conditions",
 }
 
 user_privacy_documents = [

@@ -9,6 +9,7 @@
   "online_order",
   "ordered_on",
   "posting_date",
+  "status",
   "data_3",
   "desuup",
   "desuup_name",
@@ -183,7 +184,6 @@
    "options": "Currency"
   },
   {
-   "fetch_from": "location.business_activity",
    "fieldname": "business_activity",
    "fieldtype": "Link",
    "label": "Business Activity",
@@ -207,12 +207,23 @@
    "label": "Pickup Location",
    "options": "Pickup Location",
    "reqd": 1
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Draft\nPayment verified\nReady for pickup\nDelivered\nCancelled",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-02-11 16:43:55.370441",
+ "modified": "2026-11-24 15:30:00.000000",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Online Order Payment",

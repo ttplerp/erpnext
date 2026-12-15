@@ -2,10 +2,19 @@
 # For license information, please see license.txt
 
 import frappe
+from frappe import _
 from frappe.model.document import Document
 from frappe.utils import flt
 
 class DeploymentEntry(Document):
+    def validate(self):
+        # Office entries come from daily office attendance and have no Desuup Deployment behind them;
+        # every other entry still needs both links (Frappe 14 does not enforce mandatory_depends_on on the server)
+        if self.type_of_deployment != "Office":
+            for fieldname in ("desuup_deployment", "complete_deployment"):
+                if not self.get(fieldname):
+                    frappe.throw(_("{0} is mandatory").format(self.meta.get_label(fieldname)))
+
     def on_submit(self):
         self.update_points()
 

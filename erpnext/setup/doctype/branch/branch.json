@@ -13,6 +13,7 @@
   "cost_center",
   "cost_center_for",
   "region",
+  "dzongkhag",
   "disabled",
   "cb_3",
   "company",
@@ -62,6 +63,15 @@
    "fieldtype": "Link",
    "label": "Region",
    "options": "Region"
+  },
+  {
+   "description": "For office attendance: Dzongkhag Coordinators of this dzongkhag see this office.",
+   "fieldname": "dzongkhag",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Dzongkhag",
+   "options": "Dzongkhags",
+   "search_index": 1
   },
   {
    "fieldname": "cb_3",
@@ -129,7 +139,7 @@
  "icon": "fa fa-code-fork",
  "idx": 1,
  "links": [],
- "modified": "2024-08-05 16:07:59.940145",
+ "modified": "2026-11-25 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Branch",
