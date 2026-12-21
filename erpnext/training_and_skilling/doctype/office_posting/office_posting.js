@@ -6,7 +6,7 @@ frappe.ui.form.on('Office Posting', {
 		frm.set_intro(__("Office members are added and removed by the office's coordinator in the mobile app. It is for daily office attendance only, not event deployments."), "blue");
 
 		// fallback when the office has no coordinator to remove the member from the app
-		if (!frm.is_new() && frm.doc.status !== "Ended" && frappe.user.has_role("System Manager")) {
+		if (!frm.is_new() && frm.doc.status !== "Ended" && frappe.user.has_role(["System Manager", "DHQ Admin"])) {
 			frm.add_custom_button(__("Remove from office"), function() {
 				frappe.confirm(
 					__("Remove {0} from {1}? Their past attendance and heart points stay.", [frm.doc.desuup_name, frm.doc.branch]),

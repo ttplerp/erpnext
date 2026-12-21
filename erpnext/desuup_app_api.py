@@ -716,3 +716,22 @@ def get_office_member_photo(desuup, v=None):
     # the link comes from get_office_desuups or find_office_desuup; v is only the app's cache key
     office_attendance.send_member_photo(get_desuup(), desuup)
 
+# Pelsung cohort: the Desuup picks their cohort in the app. Responses keep the {status, message, data}
+# shape of the desuup_api app's functions of the same name, so the app only changes the address.
+
+@frappe.whitelist()
+def get_pelsung_cohorts():
+    cohorts = frappe.get_all("Pelsung Cohort", fields=["name", "cohort", "from_date", "to_date"], order_by="from_date desc")
+    return {"status": "success", "data": cohorts}
+
+@frappe.whitelist(methods=["POST"])
+def update_pelsung_cohort(pelsung_cohort=None):
+    if not pelsung_cohort:
+        return {"status": "error", "message": "pelsung_cohort is required"}
+    if not frappe.db.exists("Pelsung Cohort", pelsung_cohort):
+        return {"status": "error", "message": f"Pelsung Cohort {pelsung_cohort} not found"}
+    desuup = get_desuup()
+    if not desuup:
+        return {"status": "error", "message": "No Desuup record found for this user"}
+    frappe.db.set_value("Desuup", desuup, "pelsung_cohort", pelsung_cohort, update_modified=False)
+    return {"status": "success", "message": "Pelsung Cohort updated", "data": {"desuup": desuup, "pelsung_cohort": pelsung_cohort}}

@@ -9,7 +9,7 @@ In the mobile app the coordinator keeps the office's member list: they look a De
 number or CID and add them, and remove them when they leave (an Office Posting per membership,
 read-only in the desk). A Desuup belongs to one office at a time, as a member or as a coordinator.
 Every day the coordinator marks the members Present or Absent; their own day is marked Present
-when they submit. Apart from the coordinator in the app, only the Super Admin (System Manager)
+when they submit. Apart from the coordinator in the app, only the Super Admin (System Manager or DHQ Admin)
 can add, cancel or amend Office attendance, from the desk; every other path is refused.
 
 Each Present day creates one submitted Deployment Entry; the Deployment Entry's own on_submit
@@ -37,7 +37,9 @@ OFFICE = "Office"
 OFFICE_STATUSES = ("Present", "Absent")
 HEART_POINTS_PER_DAY = 1
 EDIT_WINDOW_DAYS = 3
-SUPER_ADMIN_ROLE = "System Manager"
+# Super Admin: sees every office and corrects office attendance in the desk. DHQ Admin is the
+# De-suung HQ administrator (no System Manager, limited to company De-suung HQ).
+SUPER_ADMIN_ROLES = ("System Manager", "DHQ Admin")
 DZONGKHAG_COORDINATOR_ROLE = "Dzongkhag Coordinator"
 # the app loads member photos from this endpoint (desuup_app_api.get_office_member_photo)
 MEMBER_PHOTO_URL = "/api/method/erpnext.desuup_app_api.get_office_member_photo"
@@ -52,7 +54,7 @@ def earliest_editable_date():
 
 
 def is_super_admin(user=None):
-	return SUPER_ADMIN_ROLE in frappe.get_roles(user)
+	return bool(set(SUPER_ADMIN_ROLES) & set(frappe.get_roles(user)))
 
 
 def get_session_desuup():
@@ -146,7 +148,9 @@ def end_membership(posting, end_date):
 	if last_day and getdate(last_day) > end_date:
 		end_date = getdate(last_day)
 	if end_date < getdate(doc.from_date):
-		frappe.delete_doc("Office Posting", posting, ignore_permissions=True)
+		# force skips Frappe's link checks: they scan every table with a Dynamic Link (~20s per
+		# request). OfficePosting.on_trash, which still runs, checks the one doctype that links here.
+		frappe.delete_doc("Office Posting", posting, ignore_permissions=True, force=True)
 		return None
 	doc.to_date = end_date
 	doc.flags.via_office_app = True

@@ -69,14 +69,16 @@
    "fieldtype": "Dynamic Link",
    "in_list_view": 1,
    "label": "Type of Event",
-   "options": "event_cohort"
+   "options": "event_cohort",
+   "reqd": 1
   },
   {
    "fetch_from": "deployment_event.event_name",
    "fieldname": "category",
    "fieldtype": "Dynamic Link",
    "label": "Category of Deployment",
-   "options": "category_course"
+   "options": "category_course",
+   "reqd": 1
   },
   {
    "fieldname": "registration_deadline",
@@ -360,7 +362,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-10-16 16:11:41.468841",
+ "modified": "2026-12-21 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Training And Skilling",
  "name": "Deployment Announcement",

@@ -319,3 +319,5 @@ erpnext.patches.v14_0.set_online_order_payment_status
 erpnext.patches.v14_0.add_office_attendance_to_desuup_management #2026-11-25 office branch master
 erpnext.patches.v14_0.move_deployment_settings_out_of_desuup_settings
 erpnext.patches.v14_0.add_deployment_settings_to_desuup_management #2026-11-25 deployment attendance report
+erpnext.patches.v14_0.create_dhq_admin_role
+erpnext.patches.v14_0.add_pelsung_cohort_to_desuup_management

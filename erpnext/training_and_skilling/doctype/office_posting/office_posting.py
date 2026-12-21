@@ -9,7 +9,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import formatdate, get_link_to_form, getdate
 
-from erpnext.training_and_skilling.office_attendance import SUPER_ADMIN_ROLE, end_membership, get_posting_status
+from erpnext.training_and_skilling.office_attendance import SUPER_ADMIN_ROLES, end_membership, get_posting_status
 
 
 class OfficePosting(Document):
@@ -82,9 +82,12 @@ class OfficePosting(Document):
 			)
 
 	def on_trash(self):
+		# Desuup Attendance is the only record that links to an Office Posting, so this check stands in
+		# for Frappe's site-wide link scan, which end_membership skips (force=True) because it is slow.
+		# Like that scan, it refuses while any draft or submitted attendance points here.
 		if frappe.db.exists(
 			"Desuup Attendance",
-			{"reference_doctype": "Office Posting", "reference_name": self.name, "docstatus": 1},
+			{"reference_doctype": "Office Posting", "reference_name": self.name, "docstatus": ("<", 2)},
 		):
 			frappe.throw(
 				_("Attendance has been marked under this membership, so it cannot be deleted. The coordinator can remove the member in the app instead.")
@@ -95,6 +98,6 @@ class OfficePosting(Document):
 def remove_from_office(posting):
 	"""Super Admin fallback for an office with no coordinator: end the membership as the coordinator's
 	Remove would (last day = yesterday, or the last day already marked)."""
-	frappe.only_for(SUPER_ADMIN_ROLE)
+	frappe.only_for(SUPER_ADMIN_ROLES)
 	ended = end_membership(posting, frappe.utils.add_days(frappe.utils.today(), -1))
 	return {"last_day": ended.to_date if ended else None}
