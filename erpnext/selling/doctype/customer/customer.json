@@ -90,7 +90,13 @@
   "sales_team",
   "customer_pos_id",
   "section_break_63",
-  "company"
+  "company",
+  "bank_details",
+  "bank_name",
+  "bank_branch",
+  "column_break_85",
+  "bank_account_type",
+  "bank_ac_no"
  ],
  "fields": [
   {
@@ -649,6 +655,38 @@
    "mandatory_depends_on": "eval:doc.customer_group==\"Internal\";",
    "options": "Cost Center",
    "read_only": 1
+  },
+  {
+   "fieldname": "bank_details",
+   "fieldtype": "Section Break",
+   "label": "Bank Details"
+  },
+  {
+   "fieldname": "bank_name",
+   "fieldtype": "Link",
+   "label": "Bank Name",
+   "options": "Financial Institution"
+  },
+  {
+   "fieldname": "bank_branch",
+   "fieldtype": "Link",
+   "label": "Bank Branch",
+   "options": "Financial Institution Branch"
+  },
+  {
+   "fieldname": "column_break_85",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "bank_account_type",
+   "fieldtype": "Link",
+   "label": "Bank Account Type",
+   "options": "Bank Account Type"
+  },
+  {
+   "fieldname": "bank_ac_no",
+   "fieldtype": "Data",
+   "label": "Bank A/C No."
   }
  ],
  "icon": "fa fa-user",
@@ -662,7 +700,7 @@
    "link_fieldname": "party"
   }
  ],
- "modified": "2023-10-23 10:47:53.836196",
+ "modified": "2026-12-21 11:16:51.727358",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Customer",

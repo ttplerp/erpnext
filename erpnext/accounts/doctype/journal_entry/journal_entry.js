@@ -454,8 +454,50 @@ cur_frm.cscript.validate = function(doc,cdt,cdn) {
 }
 
 frappe.ui.form.on("Journal Entry Account", {
+	// party: function(frm, cdt, cdn) {
+	// 	var d = frappe.get_doc(cdt, cdn);
+	// 	if(!d.account && d.party_type && d.party) {
+	// 		if(!frm.doc.company) frappe.throw(__("Please select Company"));
+	// 		return frm.call({
+	// 			method: "erpnext.accounts.doctype.journal_entry.journal_entry.get_party_account_and_balance",
+	// 			child: d,
+	// 			args: {
+	// 				company: frm.doc.company,
+	// 				party_type: d.party_type,
+	// 				party: d.party,
+	// 				cost_center: d.cost_center
+	// 			}
+	// 		});
+	// 	}
+	// },
 	party: function(frm, cdt, cdn) {
 		var d = frappe.get_doc(cdt, cdn);
+	
+		// Fetch Customer Bank A/C No.
+		frappe.model.set_value(cdt, cdn, "bank_ac_no", "");
+	
+		if (d.party_type === "Customer" && d.party) {
+			var selected_party = d.party;
+	
+			frappe.db.get_value(
+				"Customer",
+				selected_party,
+				"bank_ac_no"
+			).then(function(r) {
+				if (d.party_type === "Customer" &&
+					d.party === selected_party) {
+	
+					frappe.model.set_value(
+						cdt,
+						cdn,
+						"bank_ac_no",
+						r.message ? r.message.bank_ac_no || "" : ""
+					);
+				}
+			});
+		}
+	
+		// Existing NHDCL logic
 		if(!d.account && d.party_type && d.party) {
 			if(!frm.doc.company) frappe.throw(__("Please select Company"));
 			return frm.call({
@@ -473,6 +515,9 @@ frappe.ui.form.on("Journal Entry Account", {
 	cost_center: function(frm, dt, dn) {
 		erpnext.journal_entry.set_account_balance(frm, dt, dn);
 	},
+	party_type: function(frm, cdt, cdn) {frappe.model.set_value(
+		cdt, cdn, "bank_ac_no", ""
+	);},
 
 	account: function(frm, dt, dn) {
 		erpnext.journal_entry.set_account_balance(frm, dt, dn);
@@ -736,6 +781,9 @@ $.extend(erpnext.journal_entry, {
 $.extend(erpnext.journal_entry, {
 	set_account_balance: function(frm, dt, dn) {
 		var d = locals[dt][dn];
+		if (!d.account) {frappe.model.set_value(
+			dt, dn, "bank_ac_no", ""
+		);}
 		if(d.account) {
 			if(!frm.doc.company) frappe.throw(__("Please select Company first"));
 			if(!frm.doc.posting_date) frappe.throw(__("Please select Posting Date first"));
