@@ -14,6 +14,7 @@ class RepairAndServiceInvoice(AccountsController):
 	def validate(self):
 		check_future_date(self.posting_date)
 		self.calculate_total()
+		self.calculate_gst()
 		self.set_status()
 		if not self.credit_account:
 			self.credit_account = get_party_account(self.party_type,self.party,self.company)
@@ -68,6 +69,18 @@ class RepairAndServiceInvoice(AccountsController):
 			self.total_amount += flt(a.charge_amount,2)
 			self.grand_total += flt(a.charge_amount,2)
 			self.outstanding_amount += flt(a.charge_amount,2)
+
+	def calculate_gst(self):
+		self.gst_amount = 0
+		if self.apply_gst == 1:
+			self.gst_amount = self.total_amount * 0.05
+			self.total_amount += flt(self.gst_amount, 2)
+			self.outstanding_amount += flt(self.gst_amount, 2)
+
+		else:
+			self.total_amount = self.grand_total
+			self.outstanding_amount = self.grand_total
+
 	def make_gl_entry(self):
 		from erpnext.accounts.general_ledger import make_gl_entries
 		gl_entries = []
@@ -94,8 +107,8 @@ class RepairAndServiceInvoice(AccountsController):
 				"account": self.credit_account,
 				"party_type": self.party_type,
 				"party": self.party,
-				"credit": self.total_amount,
-				"credit_in_account_currency": self.total_amount,
+				"credit": self.grand_total,
+				"credit_in_account_currency": self.grand_total,
 				"cost_center": self.cost_center,
 				"voucher_no":self.name,
 				"voucher_type":self.doctype,
@@ -103,6 +116,21 @@ class RepairAndServiceInvoice(AccountsController):
 				"against_voucher_type":self.doctype
 			}, self.currency)
 		)
+		if self.apply_gst == 1:
+			gl_entries.append(
+				self.get_gl_dict({
+					"account": self.gst_account,
+					"party_type": self.party_type,
+					"party": self.party,
+					"credit": self.gst_amount,
+					"credit_in_account_currency": self.gst_amount,
+					"cost_center": self.cost_center,
+					"voucher_no":self.name,
+					"voucher_type":self.doctype,
+					"against_voucher":self.name,
+					"against_voucher_type":self.doctype
+				}, self.currency)
+			)
 		make_gl_entries(gl_entries, update_outstanding="No", cancel=(self.docstatus == 2), merge_entries=False)
 
 	@frappe.whitelist()
