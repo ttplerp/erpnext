@@ -49,7 +49,7 @@ def get_accounts(filters):
 											and (
 												a.status not in ('Scrapped', 'Sold')
 												OR
-												(a.status in ('Scrapped', 'Sold') AND a.disposal_date >= '{1}' and b.schedule_date <= a.disposal_date)
+												(a.status in ('Scrapped', 'Sold') AND a.disposal_date <= '{2}' and b.schedule_date between '{1}' and a.disposal_date)
 											)
 									""".format(a.name, filters.from_date, filters.to_date), as_dict=True)
 
