@@ -161,7 +161,7 @@ def get_accounts(filters):
 		it_opening = opening_dep[0].it_opening if opening_dep[0].it_opening else 0.00
 
 		opening_depp = frappe.db.sql("""select  sum(a.opening_accumulated_depreciation) as it_opening,
-												(CASE WHEN a.status in ('Scrapped', 'Sold') AND a.disposal_date BETWEEN '{1}' AND '{2}'
+												sum(CASE WHEN a.status in ('Scrapped', 'Sold') AND a.disposal_date BETWEEN '{1}' AND '{2}'
 													THEN IFNULL(a.gross_purchase_amount,0)-IFNULL(f.value_after_depreciation,0)
 													ELSE 0
 												END) AS ifrs_dep_adjustment
