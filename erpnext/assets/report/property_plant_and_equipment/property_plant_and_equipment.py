@@ -200,6 +200,11 @@ def get_accounts(filters):
 				from_date=filters.from_date, 
 				to_date= filters.to_date,
 			), as_dict=True)
+
+		it_opening = opening_depp[0].it_opening if opening_depp[0].it_opening else 0.00
+		it_dep_addition = opening_depp_amount[0].depreciation_amount if opening_depp_amount[0].depreciation_amount else 0.00
+		it_income = opening_depp_amount[0].opening_income if opening_depp_amount[0].opening_income else 0.00
+		it_eliminated = opening_depp[0].ifrs_dep_adjustment if opening_depp[0].ifrs_dep_adjustment else 0.00
 		row = [ 
 			
 		]	
@@ -218,9 +223,9 @@ def get_accounts(filters):
 			# "opening_income_tax":acc_it - depreciation_it + it_opening + acc_it_zero,
 			# "it_dep_addition":income_tax[0].total_income_tax,
 			# "it_dep_eliminated":eliminated_dep[0].depreciation_eliminated_during_the_period
-			"opening_income_tax":opening_depp[0].it_opening + opening_depp_amount[0].opening_income,
-			"it_dep_addition":opening_depp_amount[0].depreciation_amount,
-			"it_dep_eliminated":opening_depp[0].ifrs_dep_adjustment
+			"opening_income_tax":it_opening + it_income,
+			"it_dep_addition":it_dep_addition,
+			"it_dep_eliminated":it_eliminated
 		})
 
 	#For CWIP Account
