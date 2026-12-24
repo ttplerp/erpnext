@@ -277,14 +277,16 @@ def get_depreciation_details(filters):
         SELECT
             ds.parent AS asset,
             SUM(CASE
-                WHEN ifnull(a.disposal_date, 0) != 0 and ds.schedule_date < a.disposal_date 
+                WHEN ifnull(a.disposal_date, 0) != 0 and a.disposal_date > '{from_date}' and ds.schedule_date < '{from_date}' 
                     THEN ROUND(ds.depreciation_amount, 2)
                 WHEN ifnull(a.disposal_date, 0) = 0 and ds.schedule_date < '{from_date}' THEN ROUND(ds.depreciation_amount, 2)
                 ELSE 0
             END) AS opening_income,
             SUM(CASE
-                WHEN ifnull(a.disposal_date, 0) != 0 and a.disposal_date <= '{to_date}' 
+                WHEN ifnull(a.disposal_date, 0) != 0 and a.disposal_date > '{from_date}' and a.disposal_date < '{to_date}' 
                     and ds.schedule_date between '{from_date}' and a.disposal_date THEN ROUND(ds.depreciation_amount, 2)
+                WHEN ifnull(a.disposal_date, 0) != 0 and a.disposal_date > '{from_date}' and a.disposal_date > '{to_date}' 
+                    and ds.schedule_date between '{from_date}' and '{to_date}' THEN ROUND(ds.depreciation_amount, 2)
                 WHEN ifnull(a.disposal_date, 0) = 0 and ds.schedule_date BETWEEN '{from_date}' AND '{to_date}' THEN ROUND(ds.depreciation_amount, 2)
                 ELSE 0
             END) AS depreciation_income_tax

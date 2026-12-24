@@ -159,7 +159,47 @@ def get_accounts(filters):
 		acc_it = opening_it_dep[0].acc_income_tax if opening_it_dep[0].acc_income_tax else 0.00
 		depreciation_it = opening_it_dep[0].depreciation_income_tax if opening_it_dep[0].depreciation_income_tax else 0.00
 		it_opening = opening_dep[0].it_opening if opening_dep[0].it_opening else 0.00
-		
+
+		opening_depp = frappe.db.sql("""select  sum(a.opening_accumulated_depreciation) as it_opening,
+												(CASE WHEN a.status in ('Scrapped', 'Sold') AND a.disposal_date BETWEEN '{1}' AND '{2}'
+													THEN IFNULL(a.gross_purchase_amount,0)-IFNULL(f.value_after_depreciation,0)
+													ELSE 0
+												END) AS ifrs_dep_adjustment
+												from `tabAsset` as a
+												INNER JOIN `tabAsset Finance Book` AS f ON f.parent = a.name
+												where a.asset_category = '{0}'
+													and a.docstatus = 1
+													and (
+														a.status not in ('Scrapped', 'Sold')
+														OR
+														(a.status in ('Scrapped', 'Sold') AND a.disposal_date >= '{1}')
+													)
+										""".format(a.name, filters.from_date, filters.to_date), as_dict=True)
+		opening_depp_amount = frappe.db.sql("""
+				SELECT
+					SUM(CASE
+							WHEN ifnull(a.disposal_date, 0) != 0 and a.disposal_date > '{from_date}' and ds.schedule_date < '{from_date}' 
+								THEN ROUND(ds.depreciation_amount, 2)
+							WHEN ifnull(a.disposal_date, 0) = 0 and ds.schedule_date < '{from_date}' THEN ROUND(ds.depreciation_amount, 2)
+							ELSE 0
+						END) AS opening_income,
+					SUM(CASE
+						WHEN ifnull(a.disposal_date, 0) != 0 and a.disposal_date > '{from_date}' and a.disposal_date < '{to_date}' 
+							and ds.schedule_date between '{from_date}' and a.disposal_date THEN ROUND(ds.depreciation_amount, 2)
+						WHEN ifnull(a.disposal_date, 0) != 0 and a.disposal_date > '{from_date}' and a.disposal_date > '{to_date}' 
+							and ds.schedule_date between '{from_date}' and '{to_date}' THEN ROUND(ds.depreciation_amount, 2)
+						WHEN ifnull(a.disposal_date, 0) = 0 and ds.schedule_date BETWEEN '{from_date}' AND '{to_date}' THEN ROUND(ds.depreciation_amount, 2)
+						ELSE 0
+					END) AS depreciation_amount
+				FROM `tabDepreciation Schedule` as ds
+				Inner Join tabAsset a ON ds.parent = a.name
+				WHERE a.asset_category = '{category}'
+				AND a.docstatus = 1
+			""".format(
+				category=a.name,
+				from_date=filters.from_date, 
+				to_date= filters.to_date,
+			), as_dict=True)
 		row = [ 
 			
 		]	
@@ -175,9 +215,12 @@ def get_accounts(filters):
 			#adj_adjust,
 			"dep_total":d_total,
 			"net_block":flt(g_total) - flt(d_total),
-			"opening_income_tax":acc_it - depreciation_it + it_opening + acc_it_zero,
-			"it_dep_addition":income_tax[0].total_income_tax,
-			"it_dep_eliminated":eliminated_dep[0].depreciation_eliminated_during_the_period
+			# "opening_income_tax":acc_it - depreciation_it + it_opening + acc_it_zero,
+			# "it_dep_addition":income_tax[0].total_income_tax,
+			# "it_dep_eliminated":eliminated_dep[0].depreciation_eliminated_during_the_period
+			"opening_income_tax":opening_depp[0].it_opening + opening_depp_amount[0].opening_income,
+			"it_dep_addition":opening_depp_amount[0].depreciation_amount,
+			"it_dep_eliminated":opening_depp[0].ifrs_dep_adjustment
 		})
 
 	#For CWIP Account
