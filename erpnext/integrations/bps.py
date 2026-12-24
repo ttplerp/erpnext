@@ -202,87 +202,210 @@ def download_bank_statement(bank='BOBL', bs_date=None):
 
 @frappe.whitelist()
 def process_files(bank='BOBL'):
-	''' download the acknowledgement files from bank and process and update the status accordingly '''
-	print("#"*80)
-	print("# Method : {}".format(__name__))
-	print("# Info : Press Ctrl+C to terminate the process")
-	print("# PID: {}".format(os.getpid()))
-	print("#"*80)
-	remote_base = frappe.db.get_value('Bank Payment Settings', bank, 'acknowledgement_path')
+    '''Download acknowledgement files from bank and update their status'''
 
-	try:
-		while True:
-			logging.info("*** update_file_status started ***")
-			waiting_list = get_files_waiting_ack()
-			if not waiting_list:
-				logging.info("No files found waiting for acknowledgement")
-				sleep(60)
-				continue
+    print("#" * 80)
+    print("# Method : {}".format(__name__))
+    print("# Info : Press Ctrl+C to terminate the process")
+    print("# PID: {}".format(os.getpid()))
+    print("#" * 80)
 
-			try:
-				sftp = SftpClient(bank)
-			except Exception as e:
-				logging.critical("CONNECTION_FAILURE {}".format(traceback.format_exc()))
-				logging.info("Re-trying to connect ...")
-				sleep(10)
-				continue
-			logging.info("Files waiting for acknowledgement: {}".format(waiting_list))
+    remote_base = frappe.db.get_value(
+        'Bank Payment Settings', bank, 'acknowledgement_path'
+    )
 
-			local_list = []
-			remote_list = []
-			for m in waiting_list: # monthly folder list
-				remote_path = '/'.join([str(remote_base),str(m)])
-				if sftp.file_exists(remote_path):
-					for d in waiting_list[m]: # daily folder list
-						remote_path = '/'.join([str(remote_base),str(m),str(d)])
-						if sftp.file_exists(remote_path):
-							local_list  += [i.replace('.csv','_VALSUC.csv') if i.endswith('.csv') else i.replace('.txt','_SUC.txt') for i in waiting_list[m][d]]
-							local_list  += [i.replace('.csv','_VALERR.csv') if i.endswith('.csv') else i.replace('.txt','_ERR.txt') for i in waiting_list[m][d]]
-							remote_list = sftp.listdir(remote_path)
-							download_list = list(set(local_list).intersection(remote_list))
+    while True:
+        sftp = None
 
-							# create local directories
-							filepath = get_site_path('private','files','epayment','processed').rstrip("/")+"/"
-							if not os.path.exists(filepath):
-								os.makedirs(filepath)
-							
-							# download the files from bank and process
-							if download_list:
-								logging.info("Acknowledgement found for : {}".format(download_list))
-								for file in download_list:
-									file_name = file.replace('_VALSUC','').replace('_VALERR','').replace('_SUC','').replace('_ERR','')
-									if not frappe.db.exists('Bank Payment Upload', {'file_name': file_name}):
-										continue
-									update_bank_payment_status(file_name=file_name, file_status='Processing Acknowledgement', bank=bank, ack_file=None)								
+        try:
+            logging.info("*** update_file_status started ***")
 
-									# download the acknowledgement file						
-									try:
-										sftp.download(remote_path='/'.join([remote_path, file]),
-											local_path = '/'.join([filepath, file]))
-									except Exception as e:
-										logging.error("DOWNLOAD_FAILED {}".format(traceback.format_exc()))
-									else:
-										''' read the acknowledgement file and update status '''
-										downloaded_file = '/'.join([filepath, file])
-										file_status = str(downloaded_file).split('_')[-1].lower()
-										if file_status in ('valsuc.csv', 'suc.txt'):
-											update_bank_payment_status(file_name=file_name, file_status='Completed', bank=bank, ack_file=downloaded_file)
-										elif file_status in ('valerr.csv', 'err.txt'):
-											update_bank_payment_status(file_name=file_name, file_status='Failed', bank=bank, ack_file=downloaded_file)
-							else:
-								# update last_updated time if no acknowledgement files found at bank
-								logging.info("No acknowledgement found ...") 
-								local_list = list(set([i.replace('_VALSUC','').replace('_VALERR','').replace('_SUC','').replace('_ERR','') for i in local_list]))
-								for file_name in local_list:
-									if not frappe.db.exists('Bank Payment Upload', {'file_name': file_name}):
-										continue
-									update_bank_payment_status(file_name=file_name, file_status=None, bank=bank, ack_file=None)
-			frappe.db.commit()
-			sftp.close()
-			sleep(60)
-	except KeyboardInterrupt:
-		print("INFO : Press Ctrl+C to terminate the process")
-		if sftp: sftp.close()
+            waiting_list = get_files_waiting_ack()
+
+            if not waiting_list:
+                logging.info("No files found waiting for acknowledgement")
+
+            else:
+                sftp = SftpClient(bank)
+
+                logging.info(
+                    "Files waiting for acknowledgement: {}".format(waiting_list)
+                )
+
+                for m in waiting_list:
+                    remote_path = '/'.join([
+                        str(remote_base), str(m)
+                    ])
+
+                    if not sftp.file_exists(remote_path):
+                        continue
+
+                    for d in waiting_list[m]:
+                        local_list = []
+                        remote_list = []
+
+                        remote_path = '/'.join([
+                            str(remote_base), str(m), str(d)
+                        ])
+
+                        if not sftp.file_exists(remote_path):
+                            continue
+
+                        local_list += [
+                            i.replace('.csv', '_VALSUC.csv')
+                            if i.endswith('.csv')
+                            else i.replace('.txt', '_SUC.txt')
+                            for i in waiting_list[m][d]
+                        ]
+
+                        local_list += [
+                            i.replace('.csv', '_VALERR.csv')
+                            if i.endswith('.csv')
+                            else i.replace('.txt', '_ERR.txt')
+                            for i in waiting_list[m][d]
+                        ]
+
+                        remote_list = sftp.listdir(remote_path)
+
+                        download_list = list(
+                            set(local_list).intersection(remote_list)
+                        )
+
+                        filepath = get_site_path(
+                            'private', 'files', 'epayment', 'processed'
+                        ).rstrip("/") + "/"
+
+                        if not os.path.exists(filepath):
+                            os.makedirs(filepath)
+
+                        if download_list:
+                            logging.info(
+                                "Acknowledgement found for : {}".format(
+                                    download_list
+                                )
+                            )
+
+                            for file in download_list:
+                                file_name = (
+                                    file.replace('_VALSUC', '')
+                                    .replace('_VALERR', '')
+                                    .replace('_SUC', '')
+                                    .replace('_ERR', '')
+                                )
+
+                                if not frappe.db.exists(
+                                    'Bank Payment Upload',
+                                    {'file_name': file_name}
+                                ):
+                                    continue
+
+                                update_bank_payment_status(
+                                    file_name=file_name,
+                                    file_status='Processing Acknowledgement',
+                                    bank=bank,
+                                    ack_file=None
+                                )
+
+                                try:
+                                    sftp.download(
+                                        remote_path='/'.join([
+                                            remote_path, file
+                                        ]),
+                                        local_path='/'.join([
+                                            filepath, file
+                                        ])
+                                    )
+
+                                except Exception:
+                                    logging.error(
+                                        "DOWNLOAD_FAILED\n%s",
+                                        traceback.format_exc()
+                                    )
+                                    continue
+
+                                downloaded_file = '/'.join([
+                                    filepath, file
+                                ])
+
+                                file_status = (
+                                    str(downloaded_file)
+                                    .split('_')[-1].lower()
+                                )
+
+                                if file_status in (
+                                    'valsuc.csv', 'suc.txt'
+                                ):
+                                    update_bank_payment_status(
+                                        file_name=file_name,
+                                        file_status='Completed',
+                                        bank=bank,
+                                        ack_file=downloaded_file
+                                    )
+
+                                elif file_status in (
+                                    'valerr.csv', 'err.txt'
+                                ):
+                                    update_bank_payment_status(
+                                        file_name=file_name,
+                                        file_status='Failed',
+                                        bank=bank,
+                                        ack_file=downloaded_file
+                                    )
+
+                        else:
+                            logging.info("No acknowledgement found ...")
+
+                            local_list = list(set([
+                                i.replace('_VALSUC', '')
+                                .replace('_VALERR', '')
+                                .replace('_SUC', '')
+                                .replace('_ERR', '')
+                                for i in local_list
+                            ]))
+
+                            for file_name in local_list:
+                                if not frappe.db.exists(
+                                    'Bank Payment Upload',
+                                    {'file_name': file_name}
+                                ):
+                                    continue
+
+                                update_bank_payment_status(
+                                    file_name=file_name,
+                                    file_status=None,
+                                    bank=bank,
+                                    ack_file=None
+                                )
+
+            frappe.db.commit()
+
+        except KeyboardInterrupt:
+            print("INFO : Press Ctrl+C to terminate the process")
+            break
+
+        except Exception:
+            logging.error(
+                "BANK_PAYMENT_PROCESS_ERROR\n%s",
+                traceback.format_exc()
+            )
+
+            try:
+                frappe.db.rollback()
+            except Exception:
+                logging.exception("Database rollback failed")
+
+            sleep(10)
+
+        finally:
+            if sftp:
+                try:
+                    sftp.close()
+                except Exception:
+                    logging.exception("Failed to close SFTP connection")
+
+                sftp = None
+
+        sleep(60)
 
 def update_bank_payment_status(file_name, file_status, bank, ack_file=None):
 	''' update status of the file '''
@@ -321,11 +444,13 @@ def update_bank_payment_status(file_name, file_status, bank, ack_file=None):
 
 			for idx, row in enumerate(rows):
 				if ack_file.endswith('_VALERR.csv'):
-					if idx == len(rows) - 1:
-						continue
+					# if idx == len(rows) - 1:
+					# 	continue
+					if not row or len(row) < 9:
+			   			continue
 
-				bank_account_no_from_ack = row[1]
-				bank_response = row[8]
+				bank_account_no_from_ack = row[1].strip()
+				bank_response = row[8].strip()
 
 				for rec in doc.items:
 					if rec.bank_account_no == bank_account_no_from_ack:
@@ -341,7 +466,7 @@ def update_bank_payment_status(file_name, file_status, bank, ack_file=None):
 				bpi = frappe.get_doc('Bank Payment Item', rec.name)
 				bpi.db_set('status', file_status)
 				# rec.status = file_status
-    
+	
 			# if rec.file_name.startswith('PEMSPAY') and rec.bank_name = bank:
 			# 	rec.error 
 

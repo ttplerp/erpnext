@@ -22,7 +22,7 @@ class HousingApplication(Document):
 		if creation_time and (frappe.utils.now_datetime() - creation_time).total_seconds() <= 2:
 			self.validate_detail()
 		self.check_employee_type()
-		self.validate_duplicate()
+		# self.validate_duplicate()
 		
 		# self.check_app_limit()
 	
@@ -72,59 +72,114 @@ class HousingApplication(Document):
 		# if creation_time and (frappe.utils.now_datetime() - creation_time).total_seconds() <= 2 and not self.employment_type == "Civil Servant":
 		# 	# frappe.throw("New applications for civil servants are temporarily suspended, due to a substantial backlog")
 		# 	frappe.throw("Applications are currently only allowed for Civil Servants")
-		allowed_dzongkhags = frappe.get_all(
-			"Dzongkhag",
-			filters={"allow_in_allotment": 1},
-			pluck="name"
-		)
-		
-		if self.work_station not in allowed_dzongkhags:
-			if len(allowed_dzongkhags) == 1:
-				allowed_names = allowed_dzongkhags[0]
-			elif len(allowed_dzongkhags) == 2:
-				allowed_names = " and ".join(allowed_dzongkhags)
-			else:
-				allowed_names = (
-					", ".join(allowed_dzongkhags[:-1])
-					+ " and "
-					+ allowed_dzongkhags[-1]
+			# frappe.flags.in_web_form = True
+		if frappe.flags.in_web_form:
+			dzongkhags = frappe.get_all(
+				"Dzongkhag",
+				filters={
+					"allow_in_online_housing_application": 1
+				},
+				fields=[
+					"name",
+					"allow_for_civil_servant",
+					"allow_for_corporate_and_private"
+				]
+			)
+
+			allowed_dzongkhags = [row.name for row in dzongkhags]
+
+			if not allowed_dzongkhags:
+				frappe.throw("Applications are currently not open for any Dzongkhag")
+
+			work_station = self.work_station
+			employment_type = self.employment_type
+
+			if work_station not in allowed_dzongkhags:
+				if len(allowed_dzongkhags) == 1:
+					allowed_names = allowed_dzongkhags[0]
+				else:
+					allowed_names = (
+						", ".join(allowed_dzongkhags[:-1])
+						+ " and "
+						+ allowed_dzongkhags[-1]
+					)
+
+				frappe.throw(
+					"Applications are currently only allowed for {0}".format(
+						allowed_names
+					)
 				)
-			frappe.throw(f"Applications are currently only allowed for {allowed_names}")
 
-		# if creation_time and (frappe.utils.now_datetime() - creation_time).total_seconds() <= 2:
-		gross_sal = 0.0
-		spouse_gross = 0.0
+			dzongkhag = next(
+				row for row in dzongkhags if row.name == work_station
+			)
 
-	
-	# Assign values if they exist
-		if self.gross_salary:
-			gross_sal = self.gross_salary
-		if self.spouse_gross_salary:
-			spouse_gross = self.spouse_gross_salary
-		self.total_gross_salary = flt(gross_sal, 2) + flt(spouse_gross, 2)
-		if self.work_station in allowed_dzongkhags:
-			if self.employment_type == "Civil Servant" and frappe.db.get_value("Dzongkhag", self.work_station, "civil_servant_allotment") == 0:
-				# # frappe.throw(str(self.total_gross_salary))
-				# # if self.total_gross_salary < 80001:
-				# # frappe.throw("Only total gross salary above Nu.800001 are open for civil servant ")
-				# if frappe.utils.now_datetime() >= datetime(2026, 3, 9):
-				# 	# frappe.throw(str(self.total_gross_salary))
-				# 	if self.total_gross_salary < 80001:
-				# 		frappe.throw("Currently, applications are open only for the Class 1A category for civil servants in Thimphu, and your gross income does not meet the eligibility criteria for this category.")
-				# 	if self.total_gross_salary > 300000:
-				# 		frappe.throw("Currently, applications are open only for the Class 1A category for civil servants in Thimphu, and your gross income does not meet the eligibility criteria for this category.")
-				# else: 
-
+			if (
+				employment_type == "Civil Servant"
+				and not cint(dzongkhag.allow_for_civil_servant)
+			):
 				frappe.throw("Applications currently not open for Civil Servant")
-			elif self.employment_type == "Corporation, Private and etc" and frappe.db.get_value("Dzongkhag", self.work_station, "corporate_and_private_allotment") == 0:
-				# if self.total_gross_salary > 16000:
-				# 	frappe.throw("only total gross salary Nu.16000 and below is open for Private and Corporate")
-				frappe.throw("Applications currently not open for Corporation, Private and etc")
+
+			elif (
+				employment_type == "Corporation, Private and etc"
+				and not cint(dzongkhag.allow_for_corporate_and_private)
+			):
+				frappe.throw(
+					"Applications currently not open for Corporation, Private and etc"
+				)
+		else:
+			allowed_dzongkhags = frappe.get_all(
+				"Dzongkhag",
+				filters={"allow_in_allotment": 1},
+				pluck="name"
+			)
 			
-		# if creation_time and (frappe.utils.now_datetime() - creation_time).total_seconds() <= 2:
-		# 	if self.employment_type == "Corporation, Private and etc":
-		# 		frappe.throw("Not Eligible right now")
-   
+			if self.work_station not in allowed_dzongkhags:
+				if len(allowed_dzongkhags) == 1:
+					allowed_names = allowed_dzongkhags[0]
+				elif len(allowed_dzongkhags) == 2:
+					allowed_names = " and ".join(allowed_dzongkhags)
+				else:
+					allowed_names = (
+						", ".join(allowed_dzongkhags[:-1])
+						+ " and "
+						+ allowed_dzongkhags[-1]
+					)
+				frappe.throw(f"Applications are currently only allowed for {allowed_names}")
+
+			# if creation_time and (frappe.utils.now_datetime() - creation_time).total_seconds() <= 2:
+			gross_sal = 0.0
+			spouse_gross = 0.0
+
+			# Assign values if they exist
+			if self.gross_salary:
+				gross_sal = self.gross_salary
+			if self.spouse_gross_salary:
+				spouse_gross = self.spouse_gross_salary
+			self.total_gross_salary = flt(gross_sal, 2) + flt(spouse_gross, 2)
+			if self.work_station in allowed_dzongkhags:
+				if self.employment_type == "Civil Servant" and frappe.db.get_value("Dzongkhag", self.work_station, "civil_servant_allotment") == 0:
+					# # frappe.throw(str(self.total_gross_salary))
+					# # if self.total_gross_salary < 80001:
+					# # frappe.throw("Only total gross salary above Nu.800001 are open for civil servant ")
+					# if frappe.utils.now_datetime() >= datetime(2026, 3, 9):
+					# 	# frappe.throw(str(self.total_gross_salary))
+					# 	if self.total_gross_salary < 80001:
+					# 		frappe.throw("Currently, applications are open only for the Class 1A category for civil servants in Thimphu, and your gross income does not meet the eligibility criteria for this category.")
+					# 	if self.total_gross_salary > 300000:
+					# 		frappe.throw("Currently, applications are open only for the Class 1A category for civil servants in Thimphu, and your gross income does not meet the eligibility criteria for this category.")
+					# else: 
+
+					frappe.throw("Applications currently not open for Civil Servant")
+				elif self.employment_type == "Corporation, Private and etc" and frappe.db.get_value("Dzongkhag", self.work_station, "corporate_and_private_allotment") == 0:
+					# if self.total_gross_salary > 16000:
+					# 	frappe.throw("only total gross salary Nu.16000 and below is open for Private and Corporate")
+					frappe.throw("Applications currently not open for Corporation, Private and etc")
+				
+			# if creation_time and (frappe.utils.now_datetime() - creation_time).total_seconds() <= 2:
+			# 	if self.employment_type == "Corporation, Private and etc":
+			# 		frappe.throw("Not Eligible right now")
+	
 	def check_app_limit(self):
 		limit = frappe.db.sql('''
 						select name from `tabHousing Application` where work_station="Thimphu" and employment_type="Corporation, Private and etc"
@@ -308,15 +363,30 @@ class HousingApplication(Document):
 	def validate_duplicate(self):
 		exists = frappe.db.exists("Housing Application", {
 			"cid": self.cid,
-			"name": ("!=", self.name),
-			"docstatus": ("<", 2),  # Ensures only submitted (docstatus 1) or draft (docstatus 0) records are considered
-			"application_status": ("not in", ["Rejected"]),
-			"work_station": self.work_station,
+			# "name": ("!=", self.name),
+			# "docstatus": ("<", 2),  # Ensures only submitted (docstatus 1) or draft (docstatus 0) records are considered
+			"application_status": "Pending",
+			# "work_station": self.work_station,
 			})
 
-		if exists:
-	  		frappe.throw("Applicant with <b>CID No. {} </b>has already registered for Housing application".format(self.cid))
+		if exists and frappe.flags.in_web_form:
+			work_station = frappe.db.get_value(
+				"Housing Application",
+				{
+					"cid": self.cid,
+					"application_status": "Pending"
+				},
+				"work_station"
+			)
 
+			frappe.throw(
+				"Applicant with <b>CID No. {0}</b> has already registered "
+				"for a Housing Application under <b>{1} Dzongkhag (Work Station)</b>. For any query, contact the concerned official.".format(
+					self.cid,
+					work_station
+				)
+			)
+			
 		if self.is_new() and frappe.db.exists("Tenant Information", {"tenant_cid":self.cid, "status":"Allocated", "docstatus":("!=", 2)}):
 			frappe.throw("Applicant with <b>CID No. {} </b> is an active  tenant in Tenant Information".format(self.cid))
 

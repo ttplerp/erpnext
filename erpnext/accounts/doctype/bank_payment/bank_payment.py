@@ -84,10 +84,14 @@ class BankPayment(Document):
                         rows = list(csv_reader)
 
                         for idx, row in enumerate(rows):
-                            if idx == len(rows) - 1:
+                            if not row or len(row) < 9:
                                 continue
-                            bank_account_no_from_ack = row[1]
-                            bank_response = row[8]
+
+                            # if idx == len(rows) - 1:
+                            #     continue
+
+                            bank_account_no_from_ack = row[1].strip()
+                            bank_response = row[8].strip()
 
                             for rec in self.items:
                                 if rec.bank_account_no == bank_account_no_from_ack:

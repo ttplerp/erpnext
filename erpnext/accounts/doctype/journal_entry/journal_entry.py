@@ -128,6 +128,7 @@ class JournalEntry(AccountsController):
 		self.update_technical_sanction_advance(cancel=self.docstatus == 2)
 		self.update_je_link_status(cancel=self.docstatus == 2)
 		self.link_je_to_imprest(cancel=self.docstatus == 2)
+		self.update_rental_bill(cancel=self.docstatus == 2)
 		
 	def on_cancel(self):
 		from erpnext.accounts.utils import unlink_ref_doc_from_payment_entries
@@ -147,6 +148,7 @@ class JournalEntry(AccountsController):
 		self.update_technical_sanction_advance(cancel=self.docstatus == 2)
 		self.update_je_link_status(cancel=self.docstatus == 2)
 		self.link_je_to_imprest(cancel=self.docstatus == 2)
+		self.update_rental_bill(cancel=self.docstatus == 2)
 		
 	def on_trash(self):
 		self.unlink_transporter_invoice()
@@ -1162,6 +1164,25 @@ class JournalEntry(AccountsController):
 					doc.journal_entry = self.name
 
 				doc.save(ignore_permissions=True)
+				
+	def update_rental_bill(self, cancel=False):
+		for d in self.accounts:
+			if d.reference_type == "Rental Bill" and d.reference_name:
+				doc = frappe.get_doc(d.reference_type, d.reference_name)
+				current_amount = flt(doc.received_amount)
+				payment_amount = flt(d.credit)
+				
+				if cancel:
+					received_amount = current_amount - payment_amount
+				else:
+					received_amount = current_amount + payment_amount
+
+				frappe.db.set_value(
+					"Rental Bill",
+					d.reference_name,
+					"received_amount",
+					received_amount
+				)
 
 	@frappe.whitelist()
 	def set_cost_center_in_item(self):

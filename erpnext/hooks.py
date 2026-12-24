@@ -374,7 +374,10 @@ doc_events = {
         "erpnext.rental_management.doctype.maintenance_application_form.maintenance_application_form.notify_after_submitting",
         "erpnext.rental_management.doctype.maintenance_application_form.maintenance_application_form.after_save"
     ],
-    "onload": "erpnext.rental_management.doctype.maintenance_application_form.maintenance_application_form.after_save"
+    "onload": "erpnext.rental_management.doctype.maintenance_application_form.maintenance_application_form.after_save",
+	"File": {
+        "before_insert": "erpnext.file_security.validate_uploaded_file"
+    },
 }
 }
 

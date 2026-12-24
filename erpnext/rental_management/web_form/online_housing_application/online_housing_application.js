@@ -22,9 +22,9 @@ frappe.ready(function() {
 			get_employee_detail(applicant_cid, category="Applicant");
 			frappe.web_form.set_value('gross_salary_info', 'Your gross salary will be fetched from EPEMS.');
 		}
-		else{
-			frappe.throw("New applications are allowed only for civil servants in Thimphu, Phuentsholing and Samdrup Jongkhar.")
-		}
+		// else{
+		// 	frappe.throw("New applications are allowed only for civil servants in Thimphu, Phuentsholing and Samdrup Jongkhar.")
+		// }
 	});
 
 	frappe.web_form.on('spouse_cid', (field, value) => {
@@ -47,9 +47,9 @@ frappe.ready(function() {
 		work_station = value;
 	});
 
-	frappe.web_form.validate = () => {
-		validate_housing_application(work_station, employment_type)
-	}
+	// frappe.web_form.validate = () => {
+	// 	validate_housing_application(work_station, employment_type)
+	// }
 });
 
 function get_cid_detail(cid, category){
